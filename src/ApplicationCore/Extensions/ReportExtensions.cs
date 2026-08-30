@@ -96,6 +96,18 @@ namespace Fingers10.ExcelExport.Extensions
         //    }
         //}
 
+        private static string FormatCsvField(object value)
+        {
+            var stringValue = value?.ToString() ?? string.Empty;
+
+            if (stringValue.Contains(",") || stringValue.Contains("\"") || stringValue.Contains("\n") || stringValue.Contains("\r"))
+            {
+                return "\"" + stringValue.Replace("\"", "\"\"") + "\"";
+            }
+
+            return stringValue;
+        }
+
         public static async Task<byte[]> GenerateExcelForDataTableAsync<T>(this IEnumerable<T> data, string name)
         {
             var table = await data.ToDataTableAsync(name);
@@ -123,7 +135,7 @@ namespace Fingers10.ExcelExport.Extensions
 
                 foreach (var column in columns)
                 {
-                    stringWriter.Write(column.Key);
+                    stringWriter.Write(FormatCsvField(column.Key));
                     stringWriter.Write(", ");
                 }
                 stringWriter.WriteLine();
@@ -133,7 +145,7 @@ namespace Fingers10.ExcelExport.Extensions
                     var properties = item.GetType().GetProperties();
                     foreach (var prop in columns)
                     {
-                        stringWriter.Write(PropertyExtensions.GetPropertyValue(item, prop.Value.Path));
+                        stringWriter.Write(FormatCsvField(PropertyExtensions.GetPropertyValue(item, prop.Value.Path)));
                         stringWriter.Write(", ");
                     }
                     stringWriter.WriteLine();
